@@ -1,0 +1,1 @@
+import {adminUser} from '../../lib/admin-auth';import {notFound} from 'next/navigation';import Preview from './view';export const dynamic='force-dynamic';export const metadata={title:'معاينة مسودة',robots:{index:false,follow:false}};export default async function Page(){if(!await adminUser())notFound();return <Preview/>}

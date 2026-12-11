@@ -1,0 +1,1 @@
+import {StandardPage} from '../components/page-body';import {pageMetadata} from '../lib/seo';export const generateMetadata=()=>pageMetadata('about');export default function Page(){return <StandardPage slug="about"/>}

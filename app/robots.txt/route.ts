@@ -1,0 +1,1 @@
+import {SITE_ORIGIN} from '../lib/routes';export function GET(){return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /catalog-embed.html\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=300'}})}

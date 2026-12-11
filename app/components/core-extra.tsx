@@ -1,0 +1,2 @@
+import {ContentBlocks,RichText} from './blocks';import {PhotoGallery} from './interactive';
+export function CoreExtra({page}:{page:any}){if(!page)return null;return <section className="section core-page-extra">{page.data.image&&<img className="inner-page-photo" src={page.data.image} alt={page.data.alt||page.title} width="1536" height="1024"/>}<div className="prose"><RichText text={page.data.content}/><ContentBlocks items={page.data.sections}/></div>{page.data.gallery?.length>0&&<PhotoGallery title={page.title} images={page.data.gallery}/>}</section>}

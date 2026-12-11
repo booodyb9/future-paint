@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="30" viewBox="0 0 96 30">
+  <defs>
+    <mask id="grain">
+      <rect width="96" height="30" fill="white"/>
+      <g fill="none" stroke="black" stroke-linecap="round">
+        <path opacity=".46" stroke-width=".85" d="m4 9 14-2m14 13 19-3m13-12 9-1m4 23 12-2"/>
+        <path opacity=".34" stroke-width=".65" d="m0 22 8-1m13-9 7-1m18 15 11-2m5-13 18-3m9 8 5-1"/>
+      </g>
+    </mask>
+  </defs>
+  <rect width="96" height="30" fill="white" mask="url(#grain)"/>
+</svg>

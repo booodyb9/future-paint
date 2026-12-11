@@ -1,0 +1,1 @@
+import {StandardPage} from '../components/page-body';import {pageMetadata} from '../lib/seo';export const generateMetadata=()=>pageMetadata('areas');export default function Page(){return <StandardPage slug="areas"/>}
