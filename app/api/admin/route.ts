@@ -1,4 +1,4 @@
-import {env} from 'cloudflare:workers';
+import {env} from '../../lib/backend';
 import {adminUser,sameOrigin} from '../../lib/admin-auth';
 import {database,ensureSeed,getSettings,getAdminRecords,contentTypes,logAction} from '../../lib/data';
 import {defaultSettings} from '../../lib/seeds';import {extraSettings} from '../../lib/content-v2';

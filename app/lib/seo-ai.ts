@@ -1,4 +1,4 @@
-import {env} from 'cloudflare:workers';import {z} from 'zod';import {database,ensureSeed} from './data';
+import {env} from './backend';import {z} from 'zod';import {database,ensureSeed} from './data';
 export const DEFAULT_MODEL='gemini-3.6-flash';
 const credentialKey='_seo_ai_credential',optionsKey='_seo_ai_options';
 const modelSchema=z.string().regex(/^gemini-[a-z0-9][a-z0-9.-]{2,90}$/);

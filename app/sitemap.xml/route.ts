@@ -1,3 +1,4 @@
+export const dynamic='force-dynamic';
 import {getAllPublished} from '../lib/data';
 import {SITE_ORIGIN,recordPath,canonicalPath} from '../lib/routes';
 const esc=(v:string)=>v.replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]!));

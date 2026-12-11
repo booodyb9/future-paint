@@ -1,4 +1,4 @@
-export const SITE_ORIGIN='https://dehanat.alriyad-sa.chatgpt.site';
+export const SITE_ORIGIN=(process.env.NEXT_PUBLIC_SITE_URL||'https://future-paints.vercel.app').replace(/\/$/,'');
 export const publicTypes=['pages','services','projects','articles','areas'];
 export const coreSlugs=['home','about','services','projects','articles','catalog','contact','privacy','faq','process','areas'];
 export function recordPath(r:{type:string;slug:string}){return r.type==='pages'?(r.slug==='home'?'/':'/'+r.slug):publicTypes.includes(r.type)?'/'+r.type+'/'+r.slug:'';}
