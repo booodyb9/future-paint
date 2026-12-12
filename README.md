@@ -35,7 +35,9 @@ Source media, contact requests, drafts, audit history and AI jobs are inspected 
 
 ## Admin login
 
-`/admin` sends a single-use sign-in link to the configured owner address, using Supabase PKCE and the built-in email template. Set the Supabase Site URL to the production origin and allow `/auth/callback`. Open the link in the same browser that requested it. Supabase dashboard accounts and application Auth users are separate; the first successful sign-in creates the application user.
+`/admin` signs in the verified owner with an email and password. First-time setup and recovery use the “first login / set or forgot password” option: request a single-use email link and open it once in the same browser. Its verified callback opens `/admin/password`, where the owner chooses their own password. The password endpoint requires a verified owner session and a same-origin request; no password or setup token is stored in the repository. Supabase dashboard accounts and application Auth users are separate. The application owner user must already exist.
+
+Set the Supabase Site URL to the production origin and allow `/auth/callback`. Built-in email delivery has a project-wide hourly quota; password login does not consume that quota. Failed email sends preserve the previous PKCE verifier. For reliable recovery email delivery, configure a custom SMTP provider. Never disable confirmation or the owner-email check to work around an email limit.
 
 Uploads accept JPG/PNG/WEBP up to 3 MiB, below the Vercel function request limit. Existing bundled assets remain in `public/`. Uploaded images are stored privately and served through `/media/:key`.
 
