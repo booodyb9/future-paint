@@ -13,7 +13,7 @@ export async function GET(){
   const stamp=Date.parse(r.updated_at);
   const lastmod=Number.isFinite(stamp)?`<lastmod>${new Date(stamp).toISOString()}</lastmod>`:'';
   let image='';
-  try{const u=new URL(r.data.image,SITE_ORIGIN);if(r.data.image&&['https:','http:'].includes(u.protocol))image=`<image:image><image:loc>${esc(u.href)}</image:loc></image:image>`;}catch{}
+  try{const u=new URL(r.data.image,SITE_ORIGIN);if(r.data.image&&['https:','http:'].includes(u.protocol))image=`<image:image><image:loc>${esc(u.href)}</image:loc>${r.data.alt?`<image:title>${esc(r.data.alt)}</image:title>`:''}</image:image>`;}catch{}
   return [`<url><loc>${esc(SITE_ORIGIN+path)}</loc>${lastmod}${image}</url>`];
  }).join('');
  return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'no-cache'}});

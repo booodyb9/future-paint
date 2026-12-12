@@ -21,7 +21,7 @@ export async function GET(){
   seen.add(path);
   return true;
  });
- const name=clean(settings.header_brand_name||settings.brand_name)||'دهانات المستقبل';
+ const name=clean(String(settings.header_brand_name||settings.brand_name||'').split('/')[0])||'دهانات المستقبل';
  const description=clean(settings.seo_description);
  const lines=[`# ${name}`,''];
  if(description)lines.push(`> ${description}`,'');

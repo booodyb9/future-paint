@@ -1,3 +1,4 @@
+import {cache} from 'react';
 import {env} from './backend';
 import type {ContentRecord} from './seeds';
 export const contentTypes=['services','projects','articles','faqs','catalog','hero','pages','sections','navigation','areas','redirects'];
@@ -8,7 +9,7 @@ export async function ensureSeed(){
  await initialized;
 }
 export function parseRecord(r:any):ContentRecord{return {...r,data:JSON.parse(r.data)}}
-export async function getSettings(){await ensureSeed();const {results}=await database().prepare("SELECT key,value FROM site_settings WHERE substr(key,1,1) <> '_'").all<{key:string;value:string}>();return Object.fromEntries(results.map(r=>[r.key,r.value]));}
+export const getSettings=cache(async function getSettings(){await ensureSeed();const {results}=await database().prepare("SELECT key,value FROM site_settings WHERE substr(key,1,1) <> '_'").all<{key:string;value:string}>();return Object.fromEntries(results.map(r=>[r.key,r.value]));});
 export async function getContent(type:string,all=false){await ensureSeed();const {results}=await database().prepare(`SELECT * FROM content_records WHERE type=? ${all?'':"AND status='published'"} ORDER BY position ASC,created_at DESC`).bind(type).all();return results.map(parseRecord);}
 export async function getOne(type:string,slug:string){await ensureSeed();const r=await database().prepare("SELECT * FROM content_records WHERE type=? AND slug=? AND status='published'").bind(type,slug).first();return r?parseRecord(r):null;}
 export async function getPage(slug:string){return getOne('pages',slug)}
