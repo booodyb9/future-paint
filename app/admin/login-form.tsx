@@ -24,7 +24,7 @@ export default function LoginForm({loginReason}:{loginReason?:string}){
  }
  return <form onSubmit={submit} style={{display:'grid',gap:'1rem',maxWidth:'24rem',margin:'1.5rem auto',textAlign:'right'}}>
   <input type="hidden" name="method" value={mode}/>
-  <label>البريد الإلكتروني<input name="email" type="email" autoComplete="username" required defaultValue="glassalriyad.ksa@gmail.com" style={{width:'100%',padding:12}}/></label>
+  <label>البريد الإلكتروني<input name="email" type="email" autoComplete="username" required defaultValue="booodyb9@gmail.com" style={{width:'100%',padding:12}}/></label>
   {mode==='password'&&<label>كلمة المرور<input name="password" type="password" autoComplete="current-password" required maxLength={128} style={{width:'100%',padding:12}}/></label>}
   <button className="button" disabled={busy||(mode==='email'&&remaining>0)}>{busy?'جارٍ تسجيل الدخول…':mode==='password'?'دخول لوحة التحكم':remaining>0?`إعادة الإرسال بعد ${remaining} ثانية`:'إرسال رابط تأكيد البريد'}</button>
   {sent&&<p role="status">أُرسل الرابط. افتح أحدث رسالة مرة واحدة في نفس المتصفح لتعيين كلمة مرور لوحة التحكم.</p>}
