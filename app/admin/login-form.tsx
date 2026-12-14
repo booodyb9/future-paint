@@ -14,13 +14,14 @@ export default function LoginForm({loginReason}:{loginReason?:string}){
  }
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(busy||(mode==='email'&&remaining>0))return;setBusy(true);setError('');setSent(false);
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
   try{
-   const r=await fetch('/auth/login',{method:'POST',body:new FormData(e.currentTarget)});
-   const result=await r.json() as {error?:string;retryAfter?:number;redirect?:string};
+   const r=await fetch('/auth/login',{method:'POST',body:new FormData(e.currentTarget),signal:controller.signal,cache:'no-store'});
+   const result=await r.json().catch(()=>({error:'تعذر قراءة رد الخادم. حاول مرة أخرى.'})) as {error?:string;retryAfter?:number;redirect?:string};
    if(!r.ok){if(r.status===429&&mode==='email')pause(result.retryAfter||60);throw new Error(result.error||'تعذر تسجيل الدخول');}
    if(result.redirect==='/admin'){window.location.assign('/admin');return;}
    pause(60);setSent(true);
-  }catch(e){setError(e instanceof Error?e.message:'تعذر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.');}finally{setBusy(false);}
+  }catch(e){setError((e as Error)?.name==='AbortError'?'طال الانتظار ولم يرد الخادم. تحقق من الإنترنت واضغط الدخول مرة أخرى.':e instanceof Error?e.message:'تعذر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.');}finally{clearTimeout(timer);setBusy(false);}
  }
  return <form onSubmit={submit} style={{display:'grid',gap:'1rem',maxWidth:'24rem',margin:'1.5rem auto',textAlign:'right'}}>
   <input type="hidden" name="method" value={mode}/>

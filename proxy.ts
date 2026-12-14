@@ -8,6 +8,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next({request: {headers: requestHeaders}});
   }
   let response = NextResponse.next({request});
+  // The login route performs its own Supabase sign-in and sets cookies;
+  // a proxy getUser() round-trip here only adds latency to sign-in.
+  if (path === '/auth/login') { response.headers.set('Cache-Control', 'private, no-store'); return response; }
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!key) return response;
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, {cookies: {

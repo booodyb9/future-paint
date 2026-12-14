@@ -7,6 +7,8 @@ import {cookies} from 'next/headers';
 import {SUPABASE_URL} from '../../lib/backend';
 import {cookieWriteBuffer} from '../../lib/auth-cookie-buffer';
 import {loginFailure} from '../../lib/login-errors';
+export const dynamic='force-dynamic';
+export const maxDuration=30;
 export async function POST(request:Request){
  if(!sameOrigin(request))return Response.json({error:'طلب غير مسموح'},{status:403});
  if(Number(request.headers.get('content-length')||0)>4096)return Response.json({error:'طلب غير صالح'},{status:413});
