@@ -7,13 +7,22 @@ import {NextResponse} from 'next/server';
 import {cookieWriteBuffer} from '../../lib/auth-cookie-buffer';
 import {ADMIN_SESSION_COOKIE,adminSessionCookieOptions,createAdminSession} from '../../lib/admin-session';
 import {adminSessionSecret} from '../../lib/admin-auth';
+import {callbackFailure} from '../../lib/login-errors';
 export const dynamic='force-dynamic';
 export const maxDuration=30;
 // Password sign-in is a plain form POST answered with an explicit 303:
 // success goes straight to /admin with the session cookies set on that very
 // response, failure returns to the login page with a visible reason. No
 // client JS or swallowed cookie write sits between the owner and the panel.
-function back(reason:string){const r=NextResponse.redirect(new URL('/admin?login='+reason,SITE_ORIGIN),{status:303,headers:{'Cache-Control':'private, no-store'}});r.cookies.set('fp-login-reason',reason,{httpOnly:true,sameSite:'lax',path:'/admin',maxAge:120});return r;}
+// Failure is answered with the login page itself and the reason embedded,
+// never a redirect whose query/cookie could be lost and leave a silent form.
+function back(reason:string){
+ const message=callbackFailure(reason)||'تعذر تسجيل الدخول. حاول مرة أخرى.';
+ const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة الإدارة | دهانات المستقبل</title></head><body style="font-family:system-ui,sans-serif;background:#f7f3ec;margin:0;padding:2rem 1rem"><main style="max-width:24rem;margin:auto;background:#fff;border-radius:20px;padding:2rem;box-shadow:0 10px 40px rgba(0,0,0,.08)"><h1 style="font-size:1.4rem;text-align:center">مساحة إدارة دهانات المستقبل</h1><p role="alert" style="background:#fdecec;border:1px solid #d33;color:#8b0000;border-radius:12px;padding:12px 16px;font-weight:700">'+message+'</p><form method="post" action="/auth/login" style="display:grid;gap:1rem"><input type="hidden" name="method" value="password"><label>البريد الإلكتروني<input name="email" type="email" autocomplete="username" required value="booodyb9@gmail.com" style="width:100%;padding:12px;box-sizing:border-box"></label><label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required maxlength="128" style="width:100%;padding:12px;box-sizing:border-box"></label><button style="background:#2563eb;color:#fff;border:0;border-radius:999px;padding:14px;font-size:1rem;font-weight:700">دخول لوحة التحكم</button></form></main></body></html>';
+ const r=new NextResponse(html,{status:401,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
+ r.cookies.set('fp-login-reason',reason,{httpOnly:true,sameSite:'lax',path:'/admin',maxAge:120});
+ return r;
+}
 export async function POST(request:Request){
  if(!sameOrigin(request))return Response.json({error:'طلب غير مسموح'},{status:403});
  if(Number(request.headers.get('content-length')||0)>4096)return Response.json({error:'طلب غير صالح'},{status:413});
