@@ -81,3 +81,10 @@ main:not(.studio-main, .admin-main, .admin-login) :is(h1, h2, h3),
 .home-gallery-lightbox figcaption span{color:#d7e2f2;font-size:14.5px}
 .home-gallery-lightbox figcaption a{color:#9fc3ff;font-weight:700}
 @media(max-width:760px){.home-gallery-card{flex-basis:82vw}.home-gallery-lightbox{padding:10px;gap:4px}.home-gallery-lightbox figure{max-width:82vw}.home-gallery-lightbox figure img{max-height:70vh}}
+.floating-actions{position:fixed;left:22px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;z-index:45}
+.floating-actions .floating-whatsapp{position:relative;left:auto;bottom:auto}
+.floating-call{width:58px;height:58px;display:grid;place-items:center;background:var(--blue);color:#fff;border:2px solid #fff;border-radius:50%;box-shadow:0 5px 18px #1464f540;transition:transform .2s}
+.floating-call:hover{transform:translateY(-3px)}
+.floating-call:focus-visible{outline:3px solid #0b2149;outline-offset:5px}
+@media(max-width:600px){.floating-actions{left:16px;bottom:calc(20px + env(safe-area-inset-bottom))}.floating-call{width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){.floating-call{transition:none}}

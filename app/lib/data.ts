@@ -3,6 +3,10 @@ import {unstable_cache} from 'next/cache';
 import {cleanBrandDeep} from './brand-clean';
 import {env} from './backend';
 import type {ContentRecord} from './seeds';
+import {extraServices} from './extra-services';
+// Owner-requested keyword services merge into public reads; a CMS service
+// with the same slug overrides the built-in one, keeping pages editable.
+function mergeExtraServices(rows:ContentRecord[]){const slugs=new Set(rows.map(r=>r.slug));return [...rows,...extraServices.filter(r=>!slugs.has(r.slug))];}
 export const contentTypes=['services','projects','articles','faqs','catalog','hero','pages','sections','navigation','areas','redirects'];
 export function database(){if(!env.DB)throw new Error('DATABASE_UNAVAILABLE');return env.DB;}
 let initialized:Promise<void>|undefined;
@@ -21,11 +25,11 @@ async function readSettings(){await ensureSeed();const {results}=await database(
 export const getSettings=cache(async function getSettings(){return cleanBrandDeep(await cached('settings',readSettings));});
 export const getSettingsRaw=cache(readSettings);
 async function readContent(type:string,all=false){await ensureSeed();const {results}=await database().prepare(`SELECT * FROM content_records WHERE type=? ${all?'':"AND status='published'"} ORDER BY position ASC,created_at DESC`).bind(type).all();return results.map(parseRecord);}
-export async function getContent(type:string,all=false){if(all)return readContent(type,true);return cleanBrandDeep(await cached('content-'+type,()=>readContent(type)));}
+export async function getContent(type:string,all=false){if(all)return readContent(type,true);const rows=cleanBrandDeep(await cached('content-'+type,()=>readContent(type)));return type==='services'?mergeExtraServices(rows):rows;}
 async function readOne(type:string,slug:string){await ensureSeed();const r=await database().prepare("SELECT * FROM content_records WHERE type=? AND slug=? AND status='published'").bind(type,slug).first();return r?parseRecord(r):null;}
-export async function getOne(type:string,slug:string){return cleanBrandDeep(await cached('one-'+type+'-'+slug,()=>readOne(type,slug)));}
+export async function getOne(type:string,slug:string){const row=cleanBrandDeep(await cached('one-'+type+'-'+slug,()=>readOne(type,slug)));if(row)return row;return type==='services'?extraServices.find(r=>r.slug===slug)||null:null;}
 export async function getPage(slug:string){return getOne('pages',slug)}
 export async function getAdminRecords(type?:string){await ensureSeed();const rows=type?await getContent(type,true):(await database().prepare('SELECT * FROM content_records ORDER BY type,position').all()).results.map(parseRecord);const drafts=(await database().prepare('SELECT * FROM content_drafts').all<any>()).results;return rows.map(r=>{const draft=drafts.find(d=>d.record_id===r.id);return draft?{...r,...JSON.parse(draft.payload),version:r.version,published_status:r.status,has_draft:true,draft_revision:draft.revision}: {...r,published_status:r.status,has_draft:false,draft_revision:0}})}
 async function readAllPublished(){await ensureSeed();return (await database().prepare("SELECT * FROM content_records WHERE status='published' ORDER BY type,position").all()).results.map(parseRecord)}
-export async function getAllPublished(){return cleanBrandDeep(await cached('all-published',readAllPublished));}
+export async function getAllPublished(){const rows=cleanBrandDeep(await cached('all-published',readAllPublished));const slugs=new Set(rows.filter(r=>r.type==='services').map(r=>r.slug));return [...rows,...extraServices.filter(r=>!slugs.has(r.slug))];}
 export async function logAction(userId:string,action:string,id:string){await database().prepare('INSERT INTO audit_log(id,user_id,action,entity_id,created_at) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),userId,action,id,new Date().toISOString()).run();}
