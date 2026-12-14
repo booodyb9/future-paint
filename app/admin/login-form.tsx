@@ -13,7 +13,11 @@ export default function LoginForm({loginReason}:{loginReason?:string}){
   try{localStorage.setItem(throttleKey,String(Date.now()+duration*1000));}catch{/* Storage may be disabled. */}
  }
  async function submit(e:FormEvent<HTMLFormElement>){
-  e.preventDefault();if(busy||(mode==='email'&&remaining>0))return;setBusy(true);setError('');setSent(false);
+  // Password mode submits natively: the server answers with a 303 straight
+  // to the panel (or back here with a visible reason), so no client JS can
+  // swallow the result and leave the owner staring at the login page.
+  if(mode==='password'){setBusy(true);setError('');return;}
+  e.preventDefault();if(busy||remaining>0)return;setBusy(true);setError('');setSent(false);
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
   try{
    const r=await fetch('/auth/login',{method:'POST',body:new FormData(e.currentTarget),signal:controller.signal,cache:'no-store'});
@@ -23,13 +27,13 @@ export default function LoginForm({loginReason}:{loginReason?:string}){
    pause(60);setSent(true);
   }catch(e){setError((e as Error)?.name==='AbortError'?'طال الانتظار ولم يرد الخادم. تحقق من الإنترنت واضغط الدخول مرة أخرى.':e instanceof Error?e.message:'تعذر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.');}finally{clearTimeout(timer);setBusy(false);}
  }
- return <form onSubmit={submit} style={{display:'grid',gap:'1rem',maxWidth:'24rem',margin:'1.5rem auto',textAlign:'right'}}>
+ return <form onSubmit={submit} method="post" action="/auth/login" style={{display:'grid',gap:'1rem',maxWidth:'24rem',margin:'1.5rem auto',textAlign:'right'}}>
+  {error&&<p role="alert" style={{background:'#fdecec',border:'1px solid #d33',color:'#8b0000',borderRadius:12,padding:'12px 16px',margin:0,fontWeight:700}}>{error}</p>}
   <input type="hidden" name="method" value={mode}/>
   <label>البريد الإلكتروني<input name="email" type="email" autoComplete="username" required defaultValue="booodyb9@gmail.com" style={{width:'100%',padding:12}}/></label>
   {mode==='password'&&<label>كلمة المرور<input name="password" type="password" autoComplete="current-password" required maxLength={128} style={{width:'100%',padding:12}}/></label>}
   <button className="button" disabled={busy||(mode==='email'&&remaining>0)}>{busy?'جارٍ تسجيل الدخول…':mode==='password'?'دخول لوحة التحكم':remaining>0?`إعادة الإرسال بعد ${remaining} ثانية`:'إرسال رابط تأكيد البريد'}</button>
   {sent&&<p role="status">أُرسل الرابط. افتح أحدث رسالة مرة واحدة في نفس المتصفح لتعيين كلمة مرور لوحة التحكم.</p>}
-  {error&&<p role="alert">{error}</p>}
   <button type="button" className="text-link" onClick={()=>{setMode(mode==='password'?'email':'password');setError('');setSent(false);}}>{mode==='password'?'أول دخول / تعيين أو نسيت كلمة المرور':'العودة للدخول بكلمة مرور'}</button>
   {mode==='email'&&<p>هذه الخطوة لتعيين كلمة المرور أو استعادتها. افتح الصفحة في Chrome واطلب الرابط منه، ثم افتح أحدث رسالة في Chrome نفسه. لا تحتاج إلى رسالة في مرات الدخول التالية.</p>}
  </form>;

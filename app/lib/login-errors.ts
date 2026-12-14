@@ -20,6 +20,9 @@ export function loginFailure(error: AuthFailure) {
 export function callbackFailure(reason?: string) {
   if (reason === 'browser') return 'افتح أحدث رابط دخول في نفس المتصفح الذي طلبته منه. المتصفح الداخلي للتطبيق قد يختلف عن Chrome.';
   if (reason === 'expired' || reason === 'failed') return 'رابط الدخول منتهي أو استُخدم بالفعل. اطلب رابطًا جديدًا وافتح أحدث رسالة مرة واحدة في نفس المتصفح.';
-  if (reason === 'account') return 'هذا الحساب لا يملك صلاحية إدارة الموقع.';
+  if (reason === 'account') return 'هذا الحساب لا يملك صلاحية إدارة الموقع. استخدم بريد مالك الموقع.';
+  if (reason === 'invalid') return 'كلمة المرور غير صحيحة. تأكد منها وحاول مرة أخرى، أو استخدم «نسيت كلمة المرور» لتعيين واحدة جديدة.';
+  if (reason === 'rate') return 'محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.';
+  if (reason === 'unavailable') return 'خدمة تسجيل الدخول غير متاحة مؤقتًا. حاول بعد قليل.';
   return '';
 }
