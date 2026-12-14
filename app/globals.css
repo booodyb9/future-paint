@@ -57,3 +57,5 @@ main:not(.studio-main, .admin-main, .admin-login) :is(h1, h2, h3),
     mask-repeat: repeat;
   }
 }
+
+.service-geo{margin:40px 0}.service-geo h2{font-size:27px}.service-geo-list{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:0 0 22px}.service-geo-list li{border:1px solid #c8d1de;border-radius:25px;padding:7px 16px;background:#ffffff85;font-size:14px}.service-table-wrap{overflow-x:auto}.service-table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.9}.service-table th,.service-table td{border-bottom:1px solid #c8c9c7;padding:14px 12px;text-align:right;vertical-align:top}.service-table thead th{color:var(--muted);font-size:13px}.service-table tbody th{white-space:nowrap;color:var(--ink)}

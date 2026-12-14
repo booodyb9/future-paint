@@ -43,5 +43,5 @@ export async function GET(){
   }
   lines.push('');
  }
- return new Response(lines.join('\n'),{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-cache'}});
+ return new Response(lines.join('\n'),{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=0, s-maxage=60, stale-while-revalidate=300'}});
 }
