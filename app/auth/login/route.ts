@@ -5,7 +5,8 @@ import {createServerClient} from '@supabase/ssr';
 import {cookies} from 'next/headers';
 import {NextResponse} from 'next/server';
 import {cookieWriteBuffer} from '../../lib/auth-cookie-buffer';
-import {loginFailure} from '../../lib/login-errors';
+import {ADMIN_SESSION_COOKIE,adminSessionCookieOptions,createAdminSession} from '../../lib/admin-session';
+import {adminSessionSecret} from '../../lib/admin-auth';
 export const dynamic='force-dynamic';
 export const maxDuration=30;
 // Password sign-in is a plain form POST answered with an explicit 303:
@@ -26,20 +27,13 @@ export async function POST(request:Request){
   const {data,error}=await client.auth.signInWithPassword({email,password});
   if(error){pending.discard();console.warn('Admin password sign-in rejected',{code:error.code,status:error.status});return back(error.code==='invalid_credentials'?'invalid':error.status===429?'rate':'unavailable');}
   if(!data.user?.email_confirmed_at||data.user.email?.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase()){await client.auth.signOut();pending.discard();console.warn('Admin password sign-in rejected',{reason:'unauthorized'});return back('account');}
-  const response=NextResponse.redirect(new URL('/admin',SITE_ORIGIN),{status:303,headers:{'Cache-Control':'private, no-store'}});
+  const response=NextResponse.redirect(new URL('/admin?login=ok',SITE_ORIGIN),{status:303,headers:{'Cache-Control':'private, no-store'}});
   pending.commit(({name,value,options})=>response.cookies.set(name,value,options));response.cookies.set('fp-login-reason','',{httpOnly:true,sameSite:'lax',path:'/admin',maxAge:0});
-  console.info('Admin password sign-in succeeded');
+  const secret=adminSessionSecret();
+  if(secret)response.cookies.set(ADMIN_SESSION_COOKIE,createAdminSession(data.user.id,data.user.email!,secret),adminSessionCookieOptions());
+  else console.warn('Admin session cookie not issued: no server secret configured');
+  console.info('Admin password sign-in succeeded',{sessionCookie:!!secret});
   return response;
  }
- if(email!==env.ADMIN_EMAIL.toLowerCase())return Response.json({error:'استخدم بريد مالك الموقع'},{status:401});
- const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:SITE_ORIGIN+'/auth/callback'}});
- if(error){
-  pending.discard();
-  const failure=loginFailure(error);
-  console.warn('Admin sign-in rejected',{code:error.code,status:error.status});
-  return Response.json(failure,{status:failure.status,headers:{'Cache-Control':'private, no-store',...(failure.retryAfter?{'Retry-After':String(failure.retryAfter)}:{})}});
- }
- const response=NextResponse.json({ok:true},{headers:{'Cache-Control':'private, no-store'}});
- pending.commit(({name,value,options})=>response.cookies.set(name,value,options));
- return response;
+ return Response.json({error:'الدخول بالبريد وكلمة المرور فقط'},{status:400,headers:{'Cache-Control':'private, no-store'}});
 }
