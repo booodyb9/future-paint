@@ -22,7 +22,9 @@ export async function proxy(request: NextRequest) {
       response.headers.set('Cache-Control', 'private, no-store');
     },
   }});
-  await supabase.auth.getUser();
+  const started=Date.now();
+  await Promise.race([supabase.auth.getUser(),new Promise(resolve=>setTimeout(resolve,5000))]);
+  if(Date.now()-started>4000)console.warn('Proxy auth check slow',{path,ms:Date.now()-started});
   return response;
 }
 export const config = {matcher: ['/admin/:path*', '/api/admin/:path*', '/api/upload', '/api/seo-assistant/:path*', '/auth/:path*', '/((?!_next/static|_next/image|favicon.svg|assets/|catalog-assets/|media/|api/|admin|auth/).*)']};

@@ -16,7 +16,7 @@ export default function LoginForm({loginReason}:{loginReason?:string}){
   // Password mode submits natively: the server answers with a 303 straight
   // to the panel (or back here with a visible reason), so no client JS can
   // swallow the result and leave the owner staring at the login page.
-  if(mode==='password'){setBusy(true);setError('');return;}
+  if(mode==='password'){setBusy(true);setError('');setTimeout(()=>{setBusy(false);setError('طال تحميل اللوحة. اضغط الدخول مرة أخرى، وإن تكرر أغلق الصفحة وافتح /admin من جديد.');},20000);return;}
   e.preventDefault();if(busy||remaining>0)return;setBusy(true);setError('');setSent(false);
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
   try{
