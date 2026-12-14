@@ -1,4 +1,4 @@
-export const dynamic='force-dynamic';
+export const revalidate=3600;
 import {getAllPublished} from '../lib/data';
 import {SITE_ORIGIN,recordPath,canonicalPath} from '../lib/routes';
 const esc=(v:string)=>v.replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]!));
@@ -16,5 +16,5 @@ export async function GET(){
   try{const u=new URL(r.data.image,SITE_ORIGIN);if(r.data.image&&['https:','http:'].includes(u.protocol))image=`<image:image><image:loc>${esc(u.href)}</image:loc>${r.data.alt?`<image:title>${esc(r.data.alt)}</image:title>`:''}</image:image>`;}catch{}
   return [`<url><loc>${esc(SITE_ORIGIN+path)}</loc>${lastmod}${image}</url>`];
  }).join('');
- return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=0, s-maxage=60, stale-while-revalidate=300'}});
+ return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'}});
 }

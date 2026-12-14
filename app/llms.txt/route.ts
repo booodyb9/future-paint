@@ -1,4 +1,4 @@
-export const dynamic='force-dynamic';
+export const revalidate=3600;
 import {getAllPublished,getSettings} from '../lib/data';
 import {SITE_ORIGIN,recordPath,canonicalPath} from '../lib/routes';
 
@@ -43,5 +43,5 @@ export async function GET(){
   }
   lines.push('');
  }
- return new Response(lines.join('\n'),{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=0, s-maxage=60, stale-while-revalidate=300'}});
+ return new Response(lines.join('\n'),{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'}});
 }
