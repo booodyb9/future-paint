@@ -1,10 +1,8 @@
 import {sameOrigin} from '../../lib/admin-auth';
 import {env,SUPABASE_URL} from '../../lib/backend';
 import {SITE_ORIGIN} from '../../lib/routes';
-import {createServerClient} from '@supabase/ssr';
-import {cookies} from 'next/headers';
+import {createClient} from '@supabase/supabase-js';
 import {NextResponse} from 'next/server';
-import {cookieWriteBuffer} from '../../lib/auth-cookie-buffer';
 import {ADMIN_SESSION_COOKIE,adminSessionCookieOptions,createAdminSession} from '../../lib/admin-session';
 import {adminSessionSecret} from '../../lib/admin-auth';
 import {callbackFailure} from '../../lib/login-errors';
@@ -28,20 +26,23 @@ export async function POST(request:Request){
  if(Number(request.headers.get('content-length')||0)>4096)return Response.json({error:'طلب غير صالح'},{status:413});
  const form=await request.formData(),email=String(form.get('email')||'').trim().toLowerCase();
  const password=String(form.get('password')||'');
- const store=await cookies(),pending=cookieWriteBuffer();
- const client=createServerClient(SUPABASE_URL,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{cookies:{getAll:()=>store.getAll(),setAll:pending.setAll}});
+ // Verify the password with a stateless client: no Supabase session cookies
+ // are written at all. Their chunked multi-KB Set-Cookie headers rode on the
+ // redirect and the browser arrived at /admin with zero cookies, losing the
+ // small signed session cookie with them. Only fp-admin-session is set.
+ const client=createClient(SUPABASE_URL,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}});
  if(form.get('method')==='password'){
   if(email!==env.ADMIN_EMAIL.toLowerCase()){console.warn('Admin password sign-in rejected',{reason:'email'});return back('account');}
   if(!password||password.length>128)return back('invalid');
   const {data,error}=await client.auth.signInWithPassword({email,password});
-  if(error){pending.discard();console.warn('Admin password sign-in rejected',{code:error.code,status:error.status});return back(error.code==='invalid_credentials'?'invalid':error.status===429?'rate':'unavailable');}
-  if(!data.user?.email_confirmed_at||data.user.email?.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase()){await client.auth.signOut();pending.discard();console.warn('Admin password sign-in rejected',{reason:'unauthorized'});return back('account');}
-  const response=NextResponse.redirect(new URL('/admin?login=ok',SITE_ORIGIN),{status:303,headers:{'Cache-Control':'private, no-store'}});
-  pending.commit(({name,value,options})=>response.cookies.set(name,value,options));response.cookies.set('fp-login-reason','',{httpOnly:true,sameSite:'lax',path:'/admin',maxAge:0});
+  if(error){console.warn('Admin password sign-in rejected',{code:error.code,status:error.status});return back(error.code==='invalid_credentials'?'invalid':error.status===429?'rate':'unavailable');}
+  if(!data.user?.email_confirmed_at||data.user.email?.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase()){await client.auth.signOut();console.warn('Admin password sign-in rejected',{reason:'unauthorized'});return back('account');}
   const secret=adminSessionSecret();
-  if(secret)response.cookies.set(ADMIN_SESSION_COOKIE,createAdminSession(data.user.id,data.user.email!,secret),adminSessionCookieOptions());
-  else console.warn('Admin session cookie not issued: no server secret configured');
-  console.info('Admin password sign-in succeeded',{sessionCookie:!!secret});
+  if(!secret){console.error('Admin session cookie not issued: no server secret configured');return back('unavailable');}
+  const response=NextResponse.redirect(new URL('/admin?login=ok',SITE_ORIGIN),{status:303,headers:{'Cache-Control':'private, no-store'}});
+  response.cookies.set('fp-login-reason','',{httpOnly:true,sameSite:'lax',path:'/admin',maxAge:0});
+  response.cookies.set(ADMIN_SESSION_COOKIE,createAdminSession(data.user.id,data.user.email!,secret),adminSessionCookieOptions());
+  console.info('Admin password sign-in succeeded',{sessionCookie:true,setCookies:response.headers.getSetCookie().map(c=>c.split('=')[0])});
   return response;
  }
  return Response.json({error:'الدخول بالبريد وكلمة المرور فقط'},{status:400,headers:{'Cache-Control':'private, no-store'}});

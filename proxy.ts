@@ -6,7 +6,10 @@ export async function proxy(request: NextRequest) {
     requestHeaders.set('x-pathname', path);
     return NextResponse.next({request: {headers: requestHeaders}});
   }
-  let response = NextResponse.next({request});
+  // Plain next(): passing the whole request object here can strip the
+  // query string and cookies before the page reads them (login=ok banner
+  // and the signed session cookie never arrived).
+  let response = NextResponse.next();
   // The login route performs its own Supabase sign-in and sets cookies;
   // a proxy getUser() round-trip here only adds latency to sign-in.
   if (path === '/auth/login') { response.headers.set('Cache-Control', 'private, no-store'); return response; }
