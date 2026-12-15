@@ -16,4 +16,8 @@ export async function proxy(request: NextRequest) {
   response.headers.set('Cache-Control', 'private, no-store');
   return response;
 }
-export const config = {matcher: ['/admin/:path*', '/api/admin/:path*', '/api/upload', '/api/seo-assistant/:path*', '/auth/:path*', '/((?!_next/static|_next/image|favicon.svg|assets/|catalog-assets/|media/|api/|admin|auth/).*)']};
+// Admin/auth/api are excluded from the proxy entirely: nothing may sit
+// between the browser and those routes that could strip the query string
+// or the signed session cookie. Their no-store headers come from
+// next.config.ts.
+export const config = {matcher: ['/((?!_next/static|_next/image|favicon.svg|assets/|catalog-assets/|media/|api/|admin|auth/).*)']};
