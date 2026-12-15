@@ -1,4 +1,5 @@
 import type {ContentRecord} from './seeds';
+import {serviceDepth} from './extra-service-depth.ts';
 
 // Keyword service pages requested by the owner (competitor-gap services).
 // They merge into the public services list in data.ts; if the owner creates
@@ -125,14 +126,14 @@ const extras:Extra[]=[
 ];
 
 const now='2026-12-15T00:00:00.000Z';
-export const extraServices:ContentRecord[]=extras.map((e,i)=>({
+export const extraServices:ContentRecord[]=extras.map((e,i)=>{const depth=serviceDepth[e.slug];return {
  id:'extra-service-'+e.slug,type:'services',slug:e.slug,title:e.title,status:'published',
  position:100+i,version:1,created_at:now,updated_at:now,
  data:{
   category:e.category,image:e.image,alt:e.alt,summary:e.summary,
   heading:e.title,
   seo_title:e.title+' | دهانات المستقبل',
-  seo_description:e.summary,
+  seo_description:depth?.meta||e.summary,
   primary_topic:e.title,
   content:[
    e.intro,
@@ -144,8 +145,10 @@ export const extraServices:ContentRecord[]=extras.map((e,i)=>({
    e.materials,
    'كيف يُحدد عرض السعر؟',
    e.cost,
+   ...(depth?['مقارنة تساعدك على الاختيار',depth.compare,'أخطاء شائعة تجنبها',depth.mistakes]:[]),
   ].join('\n'),
+  faqs:depth?.faqs||[],
   related:e.related,
  },
-}));
+};});
 export const extraServiceSlugs=new Set(extraServices.map(r=>r.slug));

@@ -40,7 +40,7 @@ export function serviceGeo(record: any): {rows: GeoRow[]; faqs: GeoFaq[]} {
   const find = (...keys: string[]) =>
     sentences.find((s: string) => keys.some(k => s.includes(k)));
 
-  const faqs: GeoFaq[] = [];
+  const faqs: GeoFaq[] = [...(Array.isArray(d.faqs)?d.faqs.filter((f:any)=>f&&f.question&&f.answer):[])];
   if (d.summary) {
     faqs.push({question: `ما الذي تشمله خدمة ${record.title}؟`, answer: firstSentence(d.summary)});
   }
@@ -53,10 +53,10 @@ export function serviceGeo(record: any): {rows: GeoRow[]; faqs: GeoFaq[]} {
     faqs.push({question: `ما المعلومات المطلوبة لطلب ${record.title}؟`, answer: send});
   }
   const sample = find('عينة فعلية', 'عينة للاعتماد', 'اعتماد العينة');
-  if (sample && faqs.length < 4) {
+  if (sample && faqs.length < 6) {
     faqs.push({question: `هل يمكن اعتماد عينة قبل تنفيذ ${record.title}؟`, answer: sample});
   }
-  return {rows: rows.slice(0, 8), faqs: faqs.slice(0, 4)};
+  return {rows: rows.slice(0, 10), faqs: faqs.slice(0, 7)};
 }
 
 export function faqSchema(faqs: GeoFaq[]) {
