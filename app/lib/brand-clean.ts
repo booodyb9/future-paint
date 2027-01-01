@@ -10,6 +10,7 @@ const patterns: [RegExp, string][] = [
   [/لون للدهانات/g, `${BRAND} للدهانات`],
   [/(^|[.،؛\n]\s*)لون (?=لأعمال|لخدمات|للدهانات)/g, `$1${BRAND} `],
   [/(^|\s)في لون (?=نراجع|نهتم|نختار|نعتني)/g, `$1في ${BRAND} `],
+  [/في لون، نؤمن/g, `في ${BRAND}، نؤمن`],
 ];
 export function cleanBrandText(value: string): string {
   let out = value;
