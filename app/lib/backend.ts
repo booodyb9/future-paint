@@ -11,7 +11,7 @@ type QueryResult = {results: Record<string, unknown>[]; meta: {changes: number};
 async function execute(statements: string[]): Promise<QueryResult[]> {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/future_paints_query`, {
     method: 'POST', headers: {...serviceHeaders(), 'Content-Type': 'application/json'},
-    body: JSON.stringify({statements}), cache: 'no-store', signal: AbortSignal.timeout(25000),
+    body: JSON.stringify({statements}), signal: AbortSignal.timeout(25000),
   });
   if (!response.ok) throw new Error(`Database request failed (${response.status})`);
   return response.json();
