@@ -13,12 +13,29 @@ function mergeExtras(type:string,rows:ContentRecord[]){const extra=extrasByType[
 // Display-layer image fallback for CMS services published without an image;
 // a CMS image always wins. Alt text names the service in Riyadh.
 const serviceImageFallback:Record<string,[string,string]>={
- 'exterior-painting':['/assets/hero.webp','دهانات خارجية وواجهات بالرياض بتشطيب يتحمل الشمس والغبار'],
- 'profile-painting':['/assets/service-decorative.webp','دهانات بروفايل بالرياض بملمس بارز على واجهة منزل'],
- 'roof-waterproofing':['/assets/pearl.webp','عزل أسطح بالرياض بطبقة حماية فوق سطح منزل'],
- 'tank-waterproofing':['/assets/service-colors.webp','عزل خزانات بالرياض بمواد مخصصة لخزانات المياه'],
+ 'exterior-painting':['/assets/hero.webp','صالة بجدران زرقاء هادئة ونافذة مقوسة — دهانات خارجية وواجهات بالرياض'],
+ 'profile-painting':['/assets/service-decorative.webp','ملمس تشطيب جداري عمودي بارز بلون بيج — دهانات بروفايل بالرياض'],
+ 'roof-waterproofing':['/assets/pearl.webp','ملمس سطح بيج لؤلؤي متموج — عزل أسطح بالرياض'],
+ 'tank-waterproofing':['/assets/service-colors.webp','عينات ألوان دهانات على طاولة خشبية — عزل خزانات بالرياض'],
 };
-function withImageFallback(rows:ContentRecord[]){return rows.map(r=>{const f=r.type==='services'&&!r.data.image?serviceImageFallback[r.slug]:undefined;return f?{...r,data:{...r.data,image:f[0],alt:r.data.alt||f[1]}}:r;});}
+// Topical internal links for services whose CMS record carries none; a CMS
+// related list always wins, except roof<->tank which are always cross-linked.
+const serviceRelatedFallback:Record<string,string[]>={
+ 'exterior-painting':['/services/profile-painting','/services/painting-contractor-riyadh','/services/apartment-villa-painting-riyadh','/prices'],
+ 'profile-painting':['/services/exterior-painting','/services/decorative-finishes','/articles/profile-or-smooth-facade','/prices'],
+ 'roof-waterproofing':['/services/tank-waterproofing','/services/exterior-painting','/services/profile-painting','/prices'],
+ 'tank-waterproofing':['/services/roof-waterproofing','/services/exterior-painting','/prices','/contact'],
+};
+function withImageFallback(rows:ContentRecord[]){return rows.map(r=>{
+ if(r.type!=='services')return r;
+ const f=!r.data.image?serviceImageFallback[r.slug]:undefined;
+ const extra=extraServices.find(e=>e.slug===r.slug);
+ let related:string[]=Array.isArray(r.data.related)&&r.data.related.length?[...r.data.related]:(extra?.data.related||serviceRelatedFallback[r.slug]||[]);
+ const pair=r.slug==='roof-waterproofing'?'/services/tank-waterproofing':r.slug==='tank-waterproofing'?'/services/roof-waterproofing':null;
+ if(pair&&!related.includes(pair))related=[pair,...related];
+ if(!f&&related===r.data.related)return r;
+ return {...r,data:{...r.data,...(f?{image:f[0],alt:r.data.alt||f[1]}:{}),related}};
+});}
 export const contentTypes=['services','projects','articles','faqs','catalog','hero','pages','sections','navigation','areas','redirects'];
 export function database(){if(!env.DB)throw new Error('DATABASE_UNAVAILABLE');return env.DB;}
 let initialized:Promise<void>|undefined;
