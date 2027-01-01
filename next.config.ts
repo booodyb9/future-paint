@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Cap generated image widths at the largest real display size (hero
+  // 1400px) instead of the 3840 default; AVIF first, WebP fallback.
+  images: {formats: ['image/avif','image/webp'], deviceSizes: [360,480,640,750,828,1080,1200,1400], imageSizes: [16,32,48,64,96,128,256,384]},
   async headers() {
     return [{
       source: '/admin/:path*',
