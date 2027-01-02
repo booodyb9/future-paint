@@ -18,8 +18,8 @@ export const KEYWORD_PRIMARY:Record<string,string>={
 };
 export const KEYWORD_ROLE:Record<string,KeywordRole>={
  '/':{title:'دهانات بالرياض وديكورات جدران | دهانات المستقبل',heading:'دهانات وتشطيبات جدران في الرياض'},
- '/services':{title:'دليل خدمات الدهانات والتشطيبات بالرياض | دهانات المستقبل',heading:'دليل خدمات الدهانات بالرياض',description:'دليل خدمات دهانات المستقبل في الرياض: اختر الخدمة المناسبة من صفحتها الأساسية، من الدهان الداخلي والواجهات إلى الاستيكو والعزل، ثم اطلب معاينة وعرض سعر.'},
- '/contact':{title:'طلب معاينة وعرض سعر دهانات بالرياض | دهانات المستقبل'},
+ '/services':{title:'دليل خدمات الدهان والتشطيبات في الرياض | دهانات المستقبل',heading:'دليل خدمات الدهان في الرياض',description:'دليل خدمات دهانات المستقبل في الرياض: اختر الخدمة المناسبة من صفحتها الأساسية، من الدهان الداخلي والواجهات إلى الاستيكو والعزل، ثم اطلب معاينة وعرض سعر.'},
+ '/contact':{title:'طلب معاينة وعرض سعر للدهان في الرياض | دهانات المستقبل'},
  '/process':{title:'خطوات تنفيذ الدهان وتجهيز الجدران | دهانات المستقبل'},
  '/articles':{title:'دليل البوية والدهانات في الرياض | دهانات المستقبل'},
  '/areas':{title:'مناطق خدمة الدهانات في أحياء الرياض | دهانات المستقبل'},
@@ -37,6 +37,6 @@ export const KEYWORD_ROLE:Record<string,KeywordRole>={
  '/articles/apartment-painting-steps-riyadh':{primaryPath:'/services/apartment-villa-painting-riyadh',primaryLabel:'دهان شقق وفلل بالرياض'},
  '/articles/before-painting':{primaryPath:'/services/wall-preparation',primaryLabel:'تجهيز الجدران قبل الدهان في الرياض'},
  '/articles/profile-or-smooth-facade':{primaryPath:'/services/profile-painting',primaryLabel:'بروفايل واجهات بالرياض'},
- '/articles/marble-effect-guide':{primaryPath:'/services/marble-effect',primaryLabel:'دهان تأثير رخامي للجدران بالرياض'},
+ '/articles/marble-effect-guide':{title:'تأثير رخامي بالدهان لجدار التلفزيون | دهانات المستقبل',primaryPath:'/services/marble-effect',primaryLabel:'دهان تأثير رخامي للجدران بالرياض'},
 };
 export const keywordRole=(path:string)=>KEYWORD_ROLE[path];
