@@ -41,13 +41,12 @@ export function faqPageSchema(faqs:{title:string;data:any}[]){return {'@context'
 // Homepage WebPage entity: responsible organization (no invented personal
 // author) and the CMS record's real updated_at as dateModified.
 export function homePageSchema(home:any,s:Record<string,string>){
- const org={'@type':'Organization',name:brandName(s),url:SITE_ORIGIN,logo:{'@type':'ImageObject',url:SITE_ORIGIN+'/favicon.svg'}};
+ const org={'@type':'Organization','@id':SITE_ORIGIN+'/#organization',name:brandName(s),url:SITE_ORIGIN,logo:{'@type':'ImageObject',url:SITE_ORIGIN+'/favicon.svg'}};
  return {'@context':'https://schema.org','@type':'WebPage','@id':SITE_ORIGIN+'/#webpage',
   name:home?.data?.seo_title||brandName(s),url:SITE_ORIGIN+'/',inLanguage:'ar-SA',
   description:home?.data?.seo_description||home?.data?.summary||s.seo_description,
   isPartOf:{'@id':SITE_ORIGIN+'/#website'},about:{'@id':SITE_ORIGIN+'/#localbusiness'},mainEntity:{'@id':SITE_ORIGIN+'/#localbusiness'},...((home?.data?.image||s.hero_image)?{primaryImageOfPage:{'@type':'ImageObject',url:new URL(home?.data?.image||s.hero_image,SITE_ORIGIN).href}}:{}),
   author:org,publisher:org,
   ...(home?.created_at?{datePublished:home.created_at}:{}),
-  ...(home?.updated_at?{dateModified:home.updated_at}:{}),
-  breadcrumb:{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'الرئيسية',item:SITE_ORIGIN+'/'}]}};
+  ...(home?.updated_at?{dateModified:home.updated_at}:{})};
 }
